@@ -1043,6 +1043,8 @@ function rerenderSlots() {
   const grid        = document.getElementById("slots-grid");
   const prevSlot    = selectedSlot; // capture before any mutation
   let hasAvailable  = false;
+  let hasFutureSlot = false; // at least one slot today/this date hasn't passed
+  let hasOpenStart  = false; // at least one future slot start isn't covered by a booking/block
   let selectedGone  = false;
 
   grid.innerHTML = "";
@@ -1052,6 +1054,14 @@ function rerenderSlots() {
     const isPast        = isSlotPast(slot);
     const isTaken       = isSlotTakenByBooking(slot, svcDuration, bookedSlots);
     const wasSelected   = prevSlot && slot[0] === prevSlot[0] && slot[1] === prevSlot[1];
+
+    // Track whether the day itself is full vs. no slot fits the selected service
+    if (!isPast) {
+      hasFutureSlot = true;
+      // A 1-minute probe tells us whether the slot's start falls inside a
+      // real booking/block, independent of the selected service duration.
+      if (!isSlotTakenByBooking(slot, 1, bookedSlots)) hasOpenStart = true;
+    }
 
     if (wasSelected && isUnavailable) {
       selectedSlot = null;
@@ -1095,8 +1105,21 @@ function rerenderSlots() {
   });
 
   document.getElementById("slots-loading").classList.add("hidden");
-  document.getElementById("no-slots-msg").classList.toggle("hidden", hasAvailable);
-  if (!hasAvailable) updateWaitlistUI();
+
+  // The contact card is always visible; only its wording changes.
+  document.getElementById("no-slots-msg").classList.remove("hidden");
+  const fullyBooked = hasFutureSlot && !hasOpenStart;
+  document.getElementById("no-slots-text").textContent = fullyBooked
+    ? "All slots are booked for this day. Drop by our store or text us to check availability."
+    : "No slots found for what you're looking for. Visit our store or text us to check availability.";
+
+  // Waitlist only makes sense when there is nothing bookable.
+  if (!hasAvailable) {
+    updateWaitlistUI();
+  } else {
+    document.getElementById("waitlist-btn").classList.add("hidden");
+    document.getElementById("waitlist-joined").classList.add("hidden");
+  }
   if (selectedGone) showSlotTakenBanner();
 }
 
