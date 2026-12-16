@@ -524,17 +524,30 @@
       }, true);
 
       // Defensive: if anything tries to hide/remove the overlay, restore it.
+      // Guarded to avoid MutationObserver feedback loops.
+      var applying = false;
       var ensureVisible = function () {
-        if (!overlay.isConnected) {
-          document.body.appendChild(overlay);
+        if (applying) return;
+        applying = true;
+        try {
+          if (!overlay.isConnected) {
+            document.body.appendChild(overlay);
+          }
+          if (overlay.style.display !== 'flex') overlay.style.display = 'flex';
+          if (overlay.classList.contains('hidden')) overlay.classList.remove('hidden');
+          if (overlay.hasAttribute('aria-hidden')) overlay.removeAttribute('aria-hidden');
+          if (!document.body.classList.contains('service-notice-open')) {
+            document.body.classList.add('service-notice-open');
+          }
+        } finally {
+          applying = false;
         }
-        overlay.style.display = 'flex';
-        overlay.classList.remove('hidden');
-        overlay.removeAttribute('aria-hidden');
-        document.body.classList.add('service-notice-open');
       };
 
-      var observer = new MutationObserver(ensureVisible);
+      ensureVisible();
+      var observer = new MutationObserver(function () {
+        ensureVisible();
+      });
       observer.observe(overlay, { attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
       observer.observe(document.body, { childList: true });
     })();
