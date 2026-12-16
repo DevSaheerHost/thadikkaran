@@ -32,7 +32,36 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="client.css" />
 </head>
-<body>
+<body class="service-notice-open">
+
+  <!-- ══════════════════════════════════════
+       NON-DISMISSIBLE SERVICE NOTICE OVERLAY
+  ══════════════════════════════════════ -->
+  <div id="service-notice-overlay" class="service-notice-overlay" role="dialog" aria-modal="true" aria-label="Service notice">
+    <div class="service-notice-card">
+      <div class="service-notice-ornament">✦</div>
+      <p class="service-notice-brand">Thadikkaran</p>
+      <p class="service-notice-kicker">Service Notice</p>
+      <h1 class="service-notice-title">Online Booking Unavailable</h1>
+      <p class="service-notice-message">
+        Online booking is currently unavailable. Please visit the shop directly in person for services.
+      </p>
+
+      <div class="service-notice-prices" aria-label="Service prices">
+        <p class="service-notice-prices-label">Service Prices</p>
+        <div class="service-notice-price-row">
+          <span class="service-notice-service">Hair cut</span>
+          <span class="service-notice-price">₹120 <span class="service-notice-price-sub">(120 rs)</span></span>
+        </div>
+        <div class="service-notice-price-row">
+          <span class="service-notice-service">Beard</span>
+          <span class="service-notice-price">₹100 <span class="service-notice-price-sub">(100 rs)</span></span>
+        </div>
+      </div>
+
+      <p class="service-notice-footnote">Walk-ins only &middot; Pay at store</p>
+    </div>
+  </div>
 
   <!-- ══════════════════════════════════════
        SCREEN: LOADING SPLASH
@@ -477,6 +506,39 @@
       <button class="btn btn-outline" onclick="signOut()">Sign Out</button>
     </div>
   </div>
+
+  <script>
+    (function () {
+      var overlay = document.getElementById('service-notice-overlay');
+      if (!overlay) return;
+
+      // Lock background scrolling while the notice is shown.
+      document.body.classList.add('service-notice-open');
+
+      // Block Escape and other key attempts to dismiss the notice.
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' || event.key === 'Esc') {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }, true);
+
+      // Defensive: if anything tries to hide/remove the overlay, restore it.
+      var ensureVisible = function () {
+        if (!overlay.isConnected) {
+          document.body.appendChild(overlay);
+        }
+        overlay.style.display = 'flex';
+        overlay.classList.remove('hidden');
+        overlay.removeAttribute('aria-hidden');
+        document.body.classList.add('service-notice-open');
+      };
+
+      var observer = new MutationObserver(ensureVisible);
+      observer.observe(overlay, { attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
+      observer.observe(document.body, { childList: true });
+    })();
+  </script>
 
   <!-- Firebase SDKs -->
   <script type="module" src="client.js"></script>
