@@ -195,6 +195,58 @@ body.service-notice-open {
   margin-left: 4px;
 }
 
+.service-notice-hours {
+  border: 1px solid #e6e6e6;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 18px;
+  background: #fcfcfc;
+  text-align: left;
+}
+
+.service-notice-hours-title {
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7a7a7a;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.service-notice-hours-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #ececec;
+  font-size: 0.92rem;
+}
+
+.service-notice-hours-row:first-of-type {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.service-notice-hours-row:last-child {
+  padding-bottom: 2px;
+}
+
+.service-notice-hours-day {
+  color: #5a5a5a;
+}
+
+.service-notice-hours-time {
+  color: #1a1a1a;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.service-notice-hours-row.is-leave .service-notice-hours-time {
+  color: #9a5a2a;
+}
+
 .service-notice-footnote {
   font-size: 0.72rem;
   letter-spacing: 0.08em;
